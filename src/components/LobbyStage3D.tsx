@@ -557,7 +557,7 @@ export function LobbyStage3D({
     renderer.toneMappingExposure = 1.12;
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.shadowMap.enabled = !isSoftwareGl;
-    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.shadowMap.type = THREE.PCFShadowMap;
 
     renderer.domElement.style.display = 'block';
     renderer.domElement.style.width = '100%';
@@ -926,7 +926,8 @@ export function LobbyStage3D({
     ro.observe(container);
 
     // === ANIMATION LOOP ===
-    const clock = new THREE.Clock();
+    const startMs = performance.now();
+    let lastMs = startMs;
     let rafId = 0;
     let timeoutId = 0;
     let disposed = false;
@@ -934,8 +935,10 @@ export function LobbyStage3D({
     const animateFrame = () => {
       if (disposed) return;
 
-      const delta = Math.min(clock.getDelta(), 0.05);
-      const t = clock.getElapsedTime();
+      const now = performance.now();
+      const delta = Math.min((now - lastMs) / 1000, 0.05);
+      lastMs = now;
+      const t = (now - startMs) / 1000;
 
       // Smooth yaw damping
       if (!isDragging && celebrateTimerRef.current <= 0) {
